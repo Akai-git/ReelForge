@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.tgz
+.npmrc
+.env
+scripts/set-npm-token.ps1

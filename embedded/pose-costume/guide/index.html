@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用指引 · 角色参考库 · ReelForge</title>
+  <link rel="icon" type="image/png" href="../brand/mark.png">
+  <link rel="stylesheet" href="../src/styles.css">
+  <style>
+    .guide { line-height: 1.65; }
+    .guide :target { scroll-margin-top: 96px; }
+    .guide-wrap { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+    .guide-hero { padding: 42px 0 26px; border-bottom: 1px solid var(--line); }
+    .guide h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.2; margin: 8px 0; }
+    .guide h2 { margin: 0 0 12px; font-size: 22px; }
+    .guide h3 { margin: 18px 0 6px; font-size: 16px; }
+    .guide p { margin: 6px 0 14px; }
+    .guide-lede, .guide figcaption { color: #606c82; }
+    .guide-layout { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; padding-block: 24px 42px; }
+    .guide-nav { align-self: start; position: sticky; top: 96px; }
+    .guide-nav a { display: block; padding: 9px 12px; color: #535e70; font-size: 13px; }
+    .guide-nav a:hover, .guide-nav a:focus-visible { background: var(--lavender); color: var(--blue); }
+    .guide article section { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: clamp(16px, 4vw, 28px); margin-bottom: 16px; }
+    .guide ol { padding-inline-start: 22px; }
+    .guide li + li { margin-top: 8px; }
+    .guide .note { border-left: 3px solid var(--blue); padding: 8px 12px; background: var(--bg); }
+    .guide-footer { display: flex; flex-wrap: wrap; gap: 18px; padding-block: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+    @media (max-width: 720px) {
+      .guide-layout { grid-template-columns: 1fr; gap: 16px; }
+      .guide-nav { position: static; display: flex; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body class="guide">
+  <header class="topbar"><a class="topbar-brand" href="../"><img src="../brand/mark.png" alt="" width="30" height="30"><strong>ReelForge · 角色参考库</strong></a><a class="secondary-button" href="../">返回参考库</a></header>
+  <main class="guide-wrap">
+    <div class="guide-hero">
+      <span class="section-kicker">REELFORGE / GUIDE</span>
+      <h1>使用指引</h1>
+      <p class="guide-lede">从选择参考素材，到生成角色图，全部在平台内完成。</p>
+    </div>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="指引目录">
+        <a href="#references">01 选择参考素材</a>
+        <a href="#extract">02 服装拆解</a>
+        <a href="#generate">03 生成角色图</a>
+        <a href="#faq">04 常见问题</a>
+      </nav>
+      <article>
+        <section id="references">
+          <h2>选择参考素材</h2>
+          <ol>
+            <li>在左侧「角色参考库」下切换姿势、服装、人物、我的收藏与一键生图，点开卡片可查看大图。</li>
+            <li>将姿势和服饰加入搭配台，按需选一张人物图。姿势可切换观察角度或开启深度图。</li>
+            <li>素材已保存在平台本地，浏览和出图都不依赖外部图站。</li>
+          </ol>
+        </section>
+        <section id="extract">
+          <h2>服装拆解</h2>
+          <p>在「服装参考」顶部的拆解台，从商品库选一张商品图，或手动上传带人物动作的服装图；选好生成内容（服装 + 配饰 / 仅服装）后点「生成拆解图」，即可得到白底平铺的服装参考图。</p>
+          <p>拆解结果会自动存入「图片素材」，并在「我的拆解」分类里单独归纳，可随时加入搭配台或删除；也可以在「我的拆解」里直接上传已经拆好的图。</p>
+          <p>如果手上已经有拆解图，切到「已有拆解图」选中后直接加入搭配台，不会再调用模型；需要重做（比如去掉配饰）时点「重新拆解」。</p>
+        </section>
+        <section id="generate">
+          <h2>生成角色图</h2>
+          <ol>
+            <li>点击右上角设置图标，选择平台已配置的图片模型。</li>
+            <li>进入「一键生图」，确认参考素材、尺寸与补充描述。</li>
+            <li>点击生成；结果会保存在平台内，可继续用于创作。</li>
+          </ol>
+          <p class="note">如果模型列表为空，请到平台「设置 → 模型配置」添加阿里千问、火山 Seedream 或自定义图片模型。</p>
+        </section>
+        <section id="faq">
+          <h2>常见问题</h2>
+          <h3>生成失败怎么办？</h3>
+          <p>先查看错误详情，确认已选择图片模型；若模型返回错误，可更换参考图或简化描述后重试。</p>
+          <h3>为什么看不到某些素材？</h3>
+          <p>当前提供姿势、写实服饰与人物参考。</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="guide-wrap guide-footer"><a href="../">返回参考库</a><span>ReelForge · 角色参考库</span></footer>
+</body>
+</html>

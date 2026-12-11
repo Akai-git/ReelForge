@@ -1,0 +1,5 @@
+{
+  "name": "ai-video-platform-backend",
+  "private": true,
+  "description": "后端服务集合；每个子目录自行管理依赖。OpenMediaCrawl 由 start.sh clone 到 services/ 并构建，不作为 npm 依赖安装。"
+}

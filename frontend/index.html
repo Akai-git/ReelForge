@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      全局不发送 Referer：1688 图床（cbu01.alicdn.com）只放行空 Referer 和 localhost，
+      用 127.0.0.1 / 局域网 IP / 线上域名打开平台时，所有商品图都会 403 变破图。
+      外链跳转同样不受影响。
+    -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="/brand/mark.png" />
+    <meta name="theme-color" content="#070a12" />
+    <meta name="description" content="ReelForge · AI 短视频带货平台：视频复刻、商品视频创作、批量生产、测款与多平台分发" />
+    <title>ReelForge · AI 短视频带货</title>
+    <style>
+      /* 首屏底色，避免样式表加载前白屏闪烁 */
+      html, body { margin: 0; background: #070a12; }
+      html:not(.dark) body { background: #f2f5fa; }
+      #app { min-height: 100vh; }
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #6b8cff;
+        font: 500 13px/1 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        letter-spacing: 0.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"><div class="boot">REELFORGE</div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,456 @@
+/* ============================================================
+   设计系统 v3 · 制作台（graphite workbench）
+   :root 为浅色主题，html.dark 为深色主题（默认深色）
+
+   方向：把商品链接变成可发布的带货短视频 —— 精确、克制、有制作感。
+   世界：后期机房与时间线。中性色微微偏冷（石墨），唯一强调色是发丝级蓝，
+   颜色只出现在「监视器画面」这类内容块里，chrome 一律安静。
+
+   规则：
+   - 表面只用中性阶 + 1px 发丝边框，不用玻璃模糊、不用彩色光晕。
+   - 不允许渐变（唯一的渐变是一个中性阶内的极轻明度过渡）。
+   - 阴影是中性偏移 + 柔模糊，零偏移彩色光晕属于装饰，禁止。
+   - 字重 400/500，强调靠字号与颜色，不靠 700。
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* 唯一强调色：发丝蓝（同一族，深/浅两个可用阶） */
+  --app-primary: #3d5ce0;
+  --app-primary-light: #5872ec;
+  --app-primary-dark: #2f47c4;
+  --app-primary-rgb: 61, 92, 224;
+  --app-accent: #2f47c4;
+  --app-accent-rgb: 47, 71, 196;
+  --app-cyan: #2f7d8f;
+  --app-cyan-rgb: 47, 125, 143;
+
+  /* 语义色：只带含义，压暗到能坐进中性阶 */
+  --app-success: #147d63;
+  --app-success-rgb: 20, 125, 99;
+  --app-warning: #9a6400;
+  --app-warning-rgb: 154, 100, 0;
+  --app-danger: #c03030;
+  --app-danger-rgb: 192, 48, 48;
+  --app-info: #2a6d9e;
+  --app-info-rgb: 42, 109, 158;
+
+  /* 文本三档 */
+  --app-text-primary: #14161a;
+  --app-text-secondary: #57606b;
+  --app-text-disabled: #8a94a1;
+  --app-text-inverse: #ffffff;
+
+  /* 表面：同一中性阶的五级 */
+  --app-bg: #f4f5f7;
+  --app-bg-deep: #eceef2;
+  --app-surface: #ffffff;
+  --app-sidebar: #fbfbfc;
+  --app-card: #ffffff;
+  --app-elevated: #f8f9fb;
+  --app-border: #e4e7ec;
+  --app-border-strong: #d0d5dd;
+  --app-glass: rgba(255, 255, 255, 0.9);
+
+  /* 阴影：中性、带偏移 */
+  --app-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --app-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --app-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --app-shadow-xl: 0 24px 56px rgba(16, 24, 40, 0.16);
+  --app-glow: none;
+
+  --app-mesh-opacity: 0;
+  --app-grid-opacity: 0;
+  --app-grid-color: transparent;
+  --app-header-bg: rgba(255, 255, 255, 0.94);
+
+  --el-color-primary: #3d5ce0;
+  --el-color-primary-light-3: #5872ec;
+  --el-color-primary-light-5: #8a9ef4;
+  --el-color-primary-light-7: #bcc8f8;
+  --el-color-primary-light-8: #d3dbfb;
+  --el-color-primary-light-9: #e9edfd;
+  --el-color-primary-dark-2: #2f47c4;
+  --el-color-success: #147d63;
+  --el-color-warning: #9a6400;
+  --el-color-danger: #c03030;
+  --el-color-error: #c03030;
+  --el-color-info: #2a6d9e;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --app-primary: #7c97ff;
+  --app-primary-light: #9cb1ff;
+  --app-primary-dark: #5f7cf5;
+  --app-primary-rgb: 124, 151, 255;
+  --app-accent: #5f7cf5;
+  --app-accent-rgb: 95, 124, 245;
+  --app-cyan: #5ea8b8;
+  --app-cyan-rgb: 94, 168, 184;
+
+  --app-success: #4bbf9a;
+  --app-success-rgb: 75, 191, 154;
+  --app-warning: #d9a443;
+  --app-warning-rgb: 217, 164, 67;
+  --app-danger: #e06767;
+  --app-danger-rgb: 224, 103, 103;
+  --app-info: #64a9d4;
+  --app-info-rgb: 100, 169, 212;
+
+  --app-text-primary: #e7ebf2;
+  --app-text-secondary: #9aa4b2;
+  --app-text-disabled: #6c7683;
+  --app-text-inverse: #0a0c10;
+
+  /* 深色靠表面阶与发丝线做层次，不靠阴影堆光 */
+  --app-bg: #0a0c10;
+  --app-bg-deep: #070809;
+  --app-surface: #11141a;
+  --app-sidebar: #0c0f14;
+  --app-card: #11141a;
+  --app-elevated: #161a21;
+  --app-border: rgba(255, 255, 255, 0.09);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-glass: rgba(17, 20, 26, 0.94);
+
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --app-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --app-shadow-xl: 0 28px 64px rgba(0, 0, 0, 0.6);
+  --app-glow: none;
+
+  --app-mesh-opacity: 0;
+  --app-grid-opacity: 0;
+  --app-grid-color: transparent;
+  --app-header-bg: rgba(10, 12, 16, 0.92);
+
+  --el-color-primary: #7c97ff;
+  --el-color-primary-light-3: #9cb1ff;
+  --el-color-primary-light-5: #55628f;
+  --el-color-primary-light-7: #333a54;
+  --el-color-primary-light-8: #262c40;
+  --el-color-primary-light-9: #1b2030;
+  --el-color-primary-dark-2: #5f7cf5;
+  --el-color-success: #4bbf9a;
+  --el-color-warning: #d9a443;
+  --el-color-danger: #e06767;
+  --el-color-error: #e06767;
+  --el-color-info: #64a9d4;
+
+  --el-bg-color: #11141a;
+  --el-bg-color-page: #0a0c10;
+  --el-bg-color-overlay: #161a21;
+  --el-text-color-primary: #e7ebf2;
+  --el-text-color-regular: #c5ccd8;
+  --el-text-color-secondary: #9aa4b2;
+  --el-text-color-placeholder: #707a88;
+  --el-text-color-disabled: #5c6673;
+  --el-border-color: rgba(255, 255, 255, 0.11);
+  --el-border-color-light: rgba(255, 255, 255, 0.08);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.06);
+  --el-border-color-extra-light: rgba(255, 255, 255, 0.04);
+  --el-fill-color: rgba(255, 255, 255, 0.06);
+  --el-fill-color-light: rgba(255, 255, 255, 0.045);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.03);
+  --el-fill-color-extra-light: rgba(255, 255, 255, 0.02);
+  --el-fill-color-dark: rgba(255, 255, 255, 0.09);
+  --el-fill-color-blank: #11141a;
+  --el-mask-color: rgba(4, 6, 10, 0.7);
+  --el-box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --el-box-shadow-light: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================
+   底色：纯中性，没有极光、没有网格、没有漂移光斑
+   ============================================================ */
+body {
+  background-color: var(--app-bg);
+  background-image: none;
+}
+
+/* 浏览器自带表面也归设计系统所有：选中、光标、滚动条 */
+::selection {
+  background: rgba(var(--app-primary-rgb), 0.24);
+  color: var(--app-text-primary);
+}
+
+:root {
+  caret-color: var(--app-primary);
+  accent-color: var(--app-primary);
+  scrollbar-color: var(--app-border-strong) transparent;
+}
+
+/* 键盘焦点：可见、贴合调色板，不用浏览器默认蓝框 */
+:where(a, button, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+/* 键盘焦点：可见、贴合调色板，不用浏览器默认蓝框 */
+:where(a, button, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Element Plus：实心强调色，一个圆角刻度
+   ============================================================ */
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text):not(.is-disabled) {
+  background: var(--app-primary);
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text):not(.is-disabled):hover,
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text):not(.is-disabled):focus {
+  background: var(--app-primary-dark);
+  box-shadow: none;
+  transform: none;
+}
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text):not(.is-disabled):active {
+  background: var(--app-primary-dark);
+  transform: none;
+}
+
+.el-button {
+  border-radius: 8px;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 8px;
+  background-color: var(--el-fill-color-blank);
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+html.dark .el-input__wrapper,
+html.dark .el-select__wrapper,
+html.dark .el-textarea__inner {
+  background-color: var(--app-elevated);
+  box-shadow: 0 0 0 1px var(--app-border) inset;
+}
+html.dark .el-input__wrapper:hover,
+html.dark .el-select__wrapper:hover,
+html.dark .el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px var(--app-border-strong) inset;
+}
+html.dark .el-input__inner,
+html.dark .el-textarea__inner {
+  color: var(--app-text-primary);
+}
+html.dark .el-input__inner::placeholder,
+html.dark .el-textarea__inner::placeholder {
+  color: var(--app-text-disabled);
+}
+
+/* 提示条：不抢色，只留一条发丝边 */
+html.dark .el-alert__title {
+  color: var(--app-text-primary);
+}
+html.dark .el-alert__description {
+  color: var(--app-text-secondary);
+}
+html.dark .el-alert--info.is-light {
+  background-color: var(--app-elevated);
+  border: 1px solid var(--app-border);
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--app-primary) inset, 0 0 0 3px rgba(var(--app-primary-rgb), 0.16);
+}
+
+.el-card {
+  --el-card-bg-color: transparent;
+  --el-card-border-color: transparent;
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
+}
+.el-card.is-hover-shadow:hover {
+  border-color: var(--app-border-strong);
+  box-shadow: none;
+}
+.el-card.is-always-shadow {
+  box-shadow: none;
+}
+.el-card__header {
+  border-bottom: 1px solid var(--app-border);
+  padding: 12px 16px;
+}
+.el-card__body {
+  padding: 16px;
+}
+
+.el-dialog {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  box-shadow: var(--app-shadow-xl);
+}
+html.dark .el-dialog {
+  background: var(--app-surface);
+}
+.el-dialog__header {
+  border-bottom: 1px solid var(--app-border);
+  margin-right: 0;
+  padding-bottom: 12px;
+}
+
+.el-drawer {
+  background: var(--app-surface);
+}
+html.dark .el-drawer {
+  background: var(--app-surface);
+}
+
+.el-popper.is-light {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow-lg);
+}
+html.dark .el-popper.is-light {
+  background: var(--app-elevated);
+}
+
+.el-progress-bar__inner {
+  background: var(--app-primary);
+  box-shadow: none;
+}
+.el-progress-bar__outer {
+  background-color: var(--app-bg-deep);
+}
+html.dark .el-progress-bar__outer {
+  background-color: var(--app-elevated);
+}
+
+.el-tag {
+  border-radius: 6px;
+  font-weight: 500;
+}
+/* 实心彩签太吵：统一压成「浅底 + 同色字 + 发丝边」，状态色只表达状态 */
+.el-tag.el-tag--dark {
+  border: 1px solid transparent;
+  background: var(--el-fill-color-light);
+  color: var(--app-text-secondary);
+}
+.el-tag.el-tag--dark.el-tag--primary {
+  background: rgba(var(--app-primary-rgb), 0.14);
+  border-color: rgba(var(--app-primary-rgb), 0.26);
+  color: var(--app-primary);
+}
+.el-tag.el-tag--dark.el-tag--success {
+  background: rgba(var(--app-success-rgb), 0.14);
+  border-color: rgba(var(--app-success-rgb), 0.26);
+  color: var(--app-success);
+}
+.el-tag.el-tag--dark.el-tag--info {
+  background: rgba(var(--app-info-rgb), 0.14);
+  border-color: rgba(var(--app-info-rgb), 0.26);
+  color: var(--app-info);
+}
+.el-tag.el-tag--dark.el-tag--warning {
+  background: rgba(var(--app-warning-rgb), 0.14);
+  border-color: rgba(var(--app-warning-rgb), 0.26);
+  color: var(--app-warning);
+}
+.el-tag.el-tag--dark.el-tag--danger {
+  background: rgba(var(--app-danger-rgb), 0.14);
+  border-color: rgba(var(--app-danger-rgb), 0.26);
+  color: var(--app-danger);
+}
+
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: transparent;
+  --el-table-border-color: var(--app-border);
+  --el-table-row-hover-bg-color: rgba(var(--app-primary-rgb), 0.06);
+  background: transparent;
+}
+/* 表头是标签，不是公告栏：小一号、不加字距、不转大写 */
+.el-table th.el-table__cell {
+  color: var(--app-text-secondary);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.el-tabs__item {
+  color: var(--app-text-secondary);
+}
+.el-tabs__item.is-active {
+  color: var(--app-text-primary);
+}
+.el-tabs__active-bar {
+  background: var(--app-primary);
+  height: 2px;
+}
+
+.el-switch.is-checked .el-switch__core {
+  background: var(--app-primary);
+  border-color: transparent;
+}
+
+.el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  box-shadow: none;
+  color: #fff;
+  font-weight: 500;
+}
+
+.el-radio-button.is-disabled.is-active .el-radio-button__inner,
+.el-radio-button__original-radio:checked:disabled + .el-radio-button__inner {
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  box-shadow: none;
+  color: #fff;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.el-empty__description p {
+  color: var(--app-text-disabled);
+}
+
+.el-message {
+  border-radius: 10px;
+  box-shadow: var(--app-shadow-md);
+}
+html.dark .el-message {
+  background: var(--app-elevated);
+  border-color: var(--app-border);
+}
+
+.el-dropdown-menu {
+  background: var(--app-surface);
+}
+html.dark .el-dropdown-menu {
+  background: var(--app-elevated);
+}
+
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+}
+
+/* ============================================================
+   深色层次：只靠 1px 发丝高光，不叠彩色光
+   ============================================================ */
+html.dark .panel,
+html.dark .metric-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+html.dark .panel.hoverable:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}

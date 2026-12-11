@@ -1,0 +1,55 @@
+# ===== 依赖 =====
+node_modules/
+**/node_modules/
+
+# ===== 构建产物 =====
+dist/
+**/dist/
+*.tsbuildinfo
+*.d.ts.tsbuildinfo
+
+# ===== 运行时数据（数据库、租户文件、登录态、密钥）=====
+data/
+!data/.gitkeep
+logs/
+**/logs/
+*.log
+logs/server-paths.txt
+data/.master_key
+
+# ===== 环境变量 / 密钥 =====
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ===== Python 虚拟环境 / 模型权重 / 缓存 =====
+.venv/
+**/.venv/
+venv/
+**.models/
+**/.models/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# ===== 内嵌前端本地素材（体积大，且图片版权另有约定，不随仓库分发）=====
+embedded/pose-costume/media/
+
+# ===== 浏览器内核 / 自动化缓存 =====
+.playwright/
+.cache/
+**/cookies/
+**/state/
+
+# ===== 操作系统 / 编辑器 =====
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json

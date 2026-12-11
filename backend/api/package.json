@@ -1,0 +1,38 @@
+{
+  "name": "ai-video-platform-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "description": "唯一常驻服务：HTTP/WS 入口 + 业务接口 + 多租户 SQLite + 模型与内嵌内核适配器",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p ../shared/tsconfig.json && tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "check:modules": "node scripts/check-module-boundaries.mjs",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@app/shared": "file:../shared",
+    "@fastify/cors": "^10.0.2",
+    "@fastify/multipart": "^9.0.3",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.0.2",
+    "@larksuiteoapi/node-sdk": "^1.77.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.7",
+    "@types/ws": "^8.5.14",
+    "eslint": "^9.39.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "1688-claw",
+  "version": "0.1.1",
+  "description": "Standalone read-only 1688 product collection CLI for keyword, image, offer, and official similar searches.",
+  "license": "MIT",
+  "bin": {
+    "1688-claw": "./dist/cli.js"
+  },
+  "files": [
+    "apps",
+    "packages",
+    "scripts/postinstall.mjs",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "1688": "node dist/cli.js",
+    "build": "pnpm -r build && node scripts/build.mjs",
+    "dev": "pnpm --filter @standalone-1688/cli dev",
+    "typecheck": "pnpm -r typecheck",
+    "postinstall": "node scripts/postinstall.mjs",
+    "prepublishOnly": "pnpm build && npm pack --dry-run"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "iconv-lite": "^0.7.2",
+    "playwright": "^1.48.0",
+    "playwright-extra": "^4.3.6",
+    "proper-lockfile": "^4.1.2",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1",
+    "typescript": "^5.6.0"
+  }
+}

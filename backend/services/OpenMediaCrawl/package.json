@@ -1,0 +1,78 @@
+{
+  "name": "openmediacrawl",
+  "version": "0.1.0",
+  "description": "OpenMediaCrawl：基于 catbus 的 Node/TypeScript 中文社交平台批量采集工具。",
+  "keywords": [
+    "cli",
+    "xiaohongshu",
+    "douyin",
+    "tiktok",
+    "bilibili",
+    "kuaishou",
+    "weibo",
+    "xianyu",
+    "taobao",
+    "jd",
+    "twitter",
+    "12306"
+  ],
+  "author": "cv-cat",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tommyapi/OpenMediaCrawl.git"
+  },
+  "homepage": "https://github.com/Tommyapi/OpenMediaCrawl#readme",
+  "bugs": {
+    "url": "https://github.com/Tommyapi/OpenMediaCrawl/issues"
+  },
+  "type": "module",
+  "bin": {
+    "mediacrawl": "dist/cli/main.js",
+    "catbus": "dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "static",
+    "assets/banner.txt"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "workspaces": [
+    "packages/assets-jd",
+    "packages/assets-ocr"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "gen:capabilities": "npm run build && node scripts/gen-capabilities.mjs",
+    "prepack": "npm run build",
+    "assets:jd": "node scripts/fetch-jd-models.mjs",
+    "assets:ocr": "node scripts/fetch-ocr-models.mjs",
+    "test": "vitest run",
+    "test:e2e": "vitest run -c tests/e2e/vitest.config.ts"
+  },
+  "dependencies": {
+    "@cv-cat/catbus-assets-jd": "0.1.0",
+    "@cv-cat/catbus-assets-ocr": "0.1.0",
+    "@napi-rs/canvas": "^1.0.9",
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "crypto-js": "^4.2.0",
+    "jsdom": "^30.1.1",
+    "onnxruntime-web": "^1.30.0",
+    "protobufjs": "^8.8.0",
+    "qrcode": "^1.5.4",
+    "smol-toml": "^1.9.0",
+    "wreq-js": "^3.2.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.20.4",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.2"
+  }
+}

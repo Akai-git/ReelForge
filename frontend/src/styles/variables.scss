@@ -1,0 +1,95 @@
+// 颜色统一走运行时 CSS 变量（定义在 dark-tech.css），切换主题时所有自定义样式一起生效
+$primary-color: var(--app-primary);
+$primary-light: var(--app-primary-light);
+$primary-dark: var(--app-primary-dark);
+$accent-color: var(--app-accent);
+$cyan-color: var(--app-cyan);
+$success-color: var(--app-success);
+$warning-color: var(--app-warning);
+$danger-color: var(--app-danger);
+$info-color: var(--app-info);
+
+// 中性色
+$text-primary: var(--app-text-primary);
+$text-secondary: var(--app-text-secondary);
+$text-disabled: var(--app-text-disabled);
+$border-color: var(--app-border);
+$border-strong: var(--app-border-strong);
+$bg-color: var(--app-bg);
+$bg-deep: var(--app-bg-deep);
+$bg-white: var(--app-surface);
+$bg-sidebar: var(--app-sidebar);
+$bg-card: var(--app-card);
+$bg-elevated: var(--app-elevated);
+$bg-header: var(--app-header-bg);
+$glass: var(--app-glass);
+
+// 渐变与阴影
+// 设计系统 v3 起不再使用彩色渐变：这两个 token 保留名字只为兼容旧样式，
+// 值全部收敛为实心强调色，避免几十个页面各写一份「蓝紫渐变」。
+$gradient-primary: var(--app-primary);
+$gradient-aurora: var(--app-primary);
+$gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+$gradient-glow: 0 0 0 0 transparent;
+$shadow-glow: none;
+
+// 间距（4px 栅格）
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-xxl: 48px;
+
+// 圆角：控件 8、卡片 12、面板 12、弹层 14，内层圆角 = 外层 - 内边距
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 10px;
+$radius-xl: 12px;
+$radius-2xl: 16px;
+$radius-full: 9999px;
+
+// 阴影
+$shadow-sm: var(--app-shadow-sm);
+$shadow-md: var(--app-shadow-md);
+$shadow-lg: var(--app-shadow-lg);
+$shadow-xl: var(--app-shadow-xl);
+
+// 过渡：一条缓动、两个时长
+$transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+$transition-normal: 200ms cubic-bezier(0.2, 0, 0, 1);
+$transition-slow: 320ms cubic-bezier(0.2, 0, 0, 1);
+
+// 字体
+$font-size-xs: 12px;
+$font-size-sm: 13px;
+$font-size-base: 14px;
+$font-size-md: 15px;
+$font-size-lg: 17px;
+$font-size-xl: 20px;
+$font-size-2xl: 24px;
+$font-size-3xl: 30px;
+$font-size-4xl: 38px;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+// 标题也不吃 700：层级靠字号与颜色，粗体在深色底上会糊成一团
+$font-weight-bold: 600;
+
+$font-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, monospace;
+
+// 布局
+$header-height: 56px;
+$sidebar-width: 184px;
+$sidebar-collapsed-width: 64px;
+$content-max-width: 1560px;
+
+// Z-index
+$z-dropdown: 1000;
+$z-sticky: 1100;
+$z-fixed: 1200;
+$z-modal-backdrop: 1300;
+$z-modal: 1400;
+$z-popover: 1500;
+$z-tooltip: 1600;

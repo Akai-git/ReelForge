@@ -1,0 +1,180 @@
+# 由 start.sh 渲染生成：__ROOT__ 会替换成项目绝对路径
+# 端口与 dev 模式一致：客户端 7788 / 管理端 8899，/api /files /ws 反代到 API 6677
+worker_processes auto;
+
+# 独立 pid 文件：不指定时 nginx 会写系统默认的 /run/nginx.pid。
+# 那样一来系统自带的 nginx 服务执行 stop/reload（nginx -s quit 读的就是这个文件）
+# 会把本项目实例一起杀掉 —— 7788/8899 会毫无征兆地整片下线。
+pid __ROOT__/logs/nginx.pid;
+
+# 工作目录含中文路径、且可能位于家目录下：worker 以启动脚本的当前用户运行，
+# 避免默认 nobody 用户读不到项目文件（渲染时替换为 id -un）
+user __NGINX_USER__;
+
+events {
+  worker_connections 1024;
+}
+
+http {
+  # 内联 MIME 表：配置文件放在 logs/ 下时，相对路径 include 会找不到系统 mime.types，
+  # 显式声明保证 JS/CSS 以正确类型下发（否则浏览器会拒绝执行 octet-stream 的脚本）
+  types {
+    text/html                             html htm;
+    text/css                              css;
+    application/javascript                js mjs;
+    application/json                      json;
+    image/svg+xml                         svg;
+    image/png                             png;
+    image/jpeg                            jpg jpeg;
+    image/gif                             gif;
+    image/webp                            webp;
+    font/woff2                            woff2;
+    video/mp4                             mp4;
+    video/webm                            webm;
+    audio/mpeg                            mp3;
+    audio/wav                             wav;
+    application/octet-stream              bin;
+  }
+  default_type  application/octet-stream;
+  sendfile      on;
+  keepalive_timeout 65;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+  gzip_min_length 1024;
+
+  # 应用层限流：登录/初始化是暴力破解与撞库的高危入口。
+  # 后端 rateLimit.ts 是进程内限流（重启清零、多副本不共享），这里在 nginx 再压一层，
+  # 按真实 TCP 对端 $binary_remote_addr 计数（nginx 是边缘层，看到的即客户端，不受 XFF 伪造影响）。
+  limit_req_zone $binary_remote_addr zone=auth_limit:1m rate=1r/s;
+
+  # nginx 默认只放行 1MB 请求体：上传 2~3 张商品图做角色融合/服装拆解时会在到达 API 前
+  # 就被反向代理挡成 413（前端只看到「HTTP 413」，后端日志里一条都没有）。
+  # 与后端的 MAX_UPLOAD_MB（默认 100）对齐，留出 multipart 边界余量。
+  client_max_body_size 120m;
+  # 大图上传慢：读客户端请求体的超时放宽，避免弱网上传被 nginx 提前断开
+  client_body_timeout 120s;
+
+  # 客户端（7788）
+  server {
+    listen 7788;
+    server_name _;
+    root __ROOT__/frontend/dist;
+    index index.html;
+
+    # 登录 / 初始化接口：应用层限流（1 r/s，突发 5），叠加后端进程内限流形成双层防护。
+    # 用 ^~ 优先于下面的 /api/ 前缀匹配；$binary_remote_addr 在 nginx 边缘层取真实 TCP 对端，不受 XFF 伪造影响。
+    location ^~ /api/auth/ {
+      limit_req zone=auth_limit burst=5 nodelay;
+      limit_req_status 429;
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 180s;
+    }
+    # 后端 API / 文件 / 任务推送：与 API 同源反代，Cookie 保持同域
+    location /api/ {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      # 覆盖而非追加：客户端自带 XFF 不得影响 Fastify 限流取到的真实 IP
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 180s;
+    }
+    location /files/ {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+    }
+    location /ws {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+      proxy_read_timeout 3600s;
+    }
+
+    # 角色参考库子应用（/pose-costume/）直接指向 embedded 源目录，不再拷进 dist。
+    # 以前靠 build 后手工 cp 到 dist/pose-costume + 软链 media，一旦漏做（vite build 会清空 dist），
+    # 参考库 3600+ 张参考图全部落到 `location /` 的 SPA 兜底上——浏览器拿到 index.html，
+    # 于是整页显示破图。alias 到源目录后，任何一次前端构建都不会再把图弄丢。
+    location /pose-costume/media/ {
+      alias __ROOT__/embedded/pose-costume/media/;
+      add_header Cache-Control "public, max-age=604800";
+    }
+    location /pose-costume/assets/ {
+      alias __ROOT__/embedded/pose-costume/dist/assets/;
+      add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+    location /pose-costume/ {
+      alias __ROOT__/embedded/pose-costume/dist/;
+      index index.html;
+      add_header Cache-Control "no-cache";
+    }
+
+    # 带哈希的构建产物可长期缓存；index.html 必须每次回源，避免拿到旧 bundle
+    location /assets/ {
+      add_header Cache-Control "public, max-age=31536000, immutable";
+      try_files $uri =404;
+    }
+    location = /index.html {
+      add_header Cache-Control "no-cache";
+    }
+    location / {
+      try_files $uri $uri/ /index.html;
+    }
+  }
+
+  # 管理端（8899）
+  server {
+    listen 8899;
+    server_name _;
+    root __ROOT__/frontend/dist-admin;
+    index index.html;
+
+    # 登录 / 初始化接口应用层限流（与管理端同规则，共用 auth_limit zone）
+    location ^~ /api/auth/ {
+      limit_req zone=auth_limit burst=5 nodelay;
+      limit_req_status 429;
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 180s;
+    }
+    location /api/ {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      # 覆盖而非追加：客户端自带 XFF 不得影响 Fastify 限流取到的真实 IP
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 180s;
+    }
+    location /files/ {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_set_header Host $host;
+    }
+    location /ws {
+      proxy_pass http://127.0.0.1:6677;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+      proxy_read_timeout 3600s;
+    }
+
+    location /assets/ {
+      add_header Cache-Control "public, max-age=31536000, immutable";
+      try_files $uri =404;
+    }
+    location = /index.html {
+      add_header Cache-Control "no-cache";
+    }
+    location / {
+      try_files $uri $uri/ /index.html;
+    }
+  }
+}
